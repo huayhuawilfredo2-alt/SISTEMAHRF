@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SISTEMA DE ACCESO - HRF</title>
+<link rel="icon" type="image/png" href="dragon.jpg">
+<audio id="sound" src="audio2.mp3"></audio>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#02060a;
+  font-family:'Orbitron', sans-serif;
+  color:#00f7ff;
+  overflow:hidden;
+}
+
+/* MATRIX FONDO */
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:0;
+}
+
+/* CAJA */
+.login-box{
+  position:relative;
+  background:rgba(0,10,20,0.85);
+  border:1px solid #00f7ff;
+  padding:30px;
+  border-radius:12px;
+  width:330px;
+  text-align:center;
+  box-shadow:0 0 30px #00f7ff;
+  z-index:1;
+}
+
+/* TITULO */
+h2{
+  letter-spacing:2px;
+}
+
+/* STATUS */
+.status{
+  font-size:12px;
+  margin-bottom:10px;
+  opacity:0.8;
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+  background:#000;
+  border:1px solid #00f7ff;
+  color:#00f7ff;
+  border-radius:6px;
+}
+
+/* BOTON */
+button{
+  width:100%;
+  padding:10px;
+  background:#001a22;
+  border:1px solid #00f7ff;
+  color:#00f7ff;
+  cursor:pointer;
+  border-radius:6px;
+}
+button:hover{
+  background:#00f7ff;
+  color:#000;
+}
+/* MATRIX FONDO */
+canvas{
+  position:absolute;
+  top:0;
+  left:0;
+  z-index:0;
+ }
+/* BARRA */
+.bar{
+  height:6px;
+  background:#111;
+  margin-top:10px;
+}
+.bar div{
+  height:100%;
+  background:#00f7ff;
+  width:0%;
+  transition:0.4s;
+}
+
+/* ERROR */
+#error{
+  color:red;
+  font-size:13px;
+}
+
+/* EXTRA INFO */
+.extra{
+  font-size:11px;
+  opacity:0.7;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="login-box">
+  <h2>💻 SISTEMA DE ACCESO HRF</h2>
+  <div class="status" id="status">IA esperando autenticación...</div>
+
+  <input type="text" id="user" placeholder="Usuario">
+  <input type="password" id="pass" placeholder="Contraseña">
+  <input type="text" id="code" placeholder="Código de acceso">
+  <input type="text" id="id" placeholder="ID del sistema">
+
+  <!-- 👁 Mostrar contraseña -->
+  <label style="font-size:12px;">
+    <input type="checkbox" onclick="togglePass()"> Mostrar contraseña
+  </label>
+
+  <button onclick="login()">INGRESAR</button>
+
+  <div class="bar"><div id="progress"></div></div>
+
+  <p id="error"></p>
+
+  <div class="extra">
+    IP: <span id="ip">Detectando...</span><br>
+    Intentos: <span id="tries">0</span>/3
+  </div>
+</div>
+
+<!-- 🔊 SONIDO -->
+<audio id="sound" src="audio2.mp3"></audio>
+<audio autoplay>
+  <source src="audio2.mp3">
+</audio>
+<audio id="bgSound" src="audio2.mp3" loop></audio>
+
+<script>
+document.getElementById("sound").play();
+/* MATRIX */
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let letters = "01HRF";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width / fontSize;
+
+let drops = [];
+for(let x=0; x<columns; x++) drops[x]=1;
+
+function draw(){
+  ctx.fillStyle="rgba(0,0,0,0.05)";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle="#00f7ff";
+  ctx.font=fontSize+"px monospace";
+
+  for(let i=0;i<drops.length;i++){
+    let text=letters[Math.floor(Math.random()*letters.length)];
+    ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+
+    if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+      drops[i]=0;
+
+    drops[i]++;
+  }
+}
+setInterval(draw,33);
+
+/* MOSTRAR PASSWORD */
+function togglePass(){
+  const pass = document.getElementById("pass");
+  pass.type = pass.type === "password" ? "text" : "password";
+}
+
+/* GEO IP */
+fetch("https://api.ipify.org?format=json")
+.then(res=>res.json())
+.then(data=>{
+  document.getElementById("ip").innerText = data.ip;
+});
+
+/* INTENTOS */
+let intentos = 0;
+
+function login(){
+  const user = document.getElementById("user").value;
+  const pass = document.getElementById("pass").value;
+  const code = document.getElementById("code").value;
+  const id = document.getElementById("id").value;
+
+  const status = document.getElementById("status");
+  const bar = document.getElementById("progress");
+  const error = document.getElementById("error");
+  const sound = document.getElementById("sound");
+
+  error.innerText="";
+  sound.play();
+
+  status.innerText="🧠 IA analizando...";
+  bar.style.width="25%";
+
+  setTimeout(()=>{
+    status.innerText="📡 Conectando servidor...";
+    bar.style.width="50%";
+  },800);
+
+  setTimeout(()=>{
+    status.innerText="🔐 Validando credenciales...";
+    bar.style.width="75%";
+  },1600);
+
+  setTimeout(()=>{
+
+    if(user==="fernandohr" && pass==="900085009" && code==="61342361" && id==="HRF18"){
+      bar.style.width="100%";
+      status.innerText="✔ ACCESO AUTORIZADO";
+
+      localStorage.setItem("login","true");
+
+/* 🔊 SONIDO FINAL */
+sound.play().catch(()=>{});
+
+/* ⏳ EFECTO DE ESPERA */
+setTimeout(()=>{
+  status.innerText="🚀 Iniciando sistema...";
+},800);
+
+setTimeout(()=>{
+  status.innerText="📂 Cargando módulos...";
+},1800);
+
+setTimeout(()=>{
+  status.innerText="🛰️ Conectando red global...";
+},2800);
+
+/* 🚪 ENTRA DESPUÉS DE DEMORA */
+setTimeout(()=>{
+  window.location.href = "index2.html";
+},4500);
+
+    }else{
+      intentos++;
+      document.getElementById("tries").innerText = intentos;
+
+      status.innerText="❌ ACCESO DENEGADO";
+      error.innerText="Credenciales incorrectas";
+      bar.style.width="10%";
+
+      if(intentos >= 3){
+        status.innerText="🔒 SISTEMA BLOQUEADO";
+        error.innerText="Demasiados intentos";
+        document.querySelector("button").disabled = true;
+      }
+    }
+
+  },2400);
+}
+
+</script>
+
+</body>
+</html>
